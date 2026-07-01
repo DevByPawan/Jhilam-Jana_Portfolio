@@ -19,31 +19,31 @@
   --accent-foreground: 0 0% 100%;
   --destructive: 0 84% 60%;
   --destructive-foreground: 0 0% 98%;
-  --border: 214 22% 84%;
-  --input: 214 22% 84%;
+  --border: 214 22% 88%;
+  --input: 214 22% 88%;
   --ring: 174 54% 36%;
-  --radius: 0.5rem;
+  --radius: 0.75rem; /* Increased border radius for more modern look */
 }
 
 .dark {
-  --background: 225 25% 8%;
+  --background: 225 25% 6%;
   --foreground: 210 30% 96%;
-  --card: 224 24% 12%;
+  --card: 225 24% 9.5%;
   --card-foreground: 210 30% 96%;
-  --popover: 224 24% 12%;
+  --popover: 225 24% 9.5%;
   --popover-foreground: 210 30% 96%;
   --primary: 198 80% 70%;
-  --primary-foreground: 225 25% 8%;
-  --secondary: 223 18% 18%;
+  --primary-foreground: 225 25% 6%;
+  --secondary: 223 18% 14%;
   --secondary-foreground: 210 30% 96%;
-  --muted: 223 18% 18%;
+  --muted: 223 18% 14%;
   --muted-foreground: 214 15% 70%;
   --accent: 158 62% 52%;
   --accent-foreground: 225 25% 8%;
   --destructive: 0 62% 45%;
   --destructive-foreground: 210 30% 96%;
-  --border: 223 18% 23%;
-  --input: 223 18% 23%;
+  --border: 223 18% 16%;
+  --input: 223 18% 16%;
   --ring: 198 80% 70%;
 }
 
@@ -84,19 +84,46 @@ html {
 
 body {
   background:
-    radial-gradient(circle at 15% 0%, hsl(var(--accent) / 0.13), transparent 28rem),
-    linear-gradient(180deg, hsl(var(--background)), hsl(var(--muted) / 0.45) 42%, hsl(var(--background)));
+    radial-gradient(circle at 15% 0%, hsl(var(--accent) / 0.08), transparent 36rem),
+    radial-gradient(circle at 85% 60%, hsl(var(--primary) / 0.04), transparent 40rem),
+    linear-gradient(180deg, hsl(var(--background)), hsl(var(--muted) / 0.3) 40%, hsl(var(--background)));
   color: hsl(var(--foreground));
+  transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease;
 }
 
 ::selection {
-  background: hsl(var(--accent) / 0.24);
+  background: hsl(var(--accent) / 0.2);
 }
 
 .academic-grid {
   background-image:
-    linear-gradient(hsl(var(--border) / 0.34) 1px, transparent 1px),
-    linear-gradient(90deg, hsl(var(--border) / 0.34) 1px, transparent 1px);
-  background-size: 44px 44px;
-  mask-image: linear-gradient(to bottom, black 0%, transparent 85%);
+    linear-gradient(hsl(var(--border) / 0.16) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--border) / 0.16) 1px, transparent 1px);
+  background-size: 52px 52px;
+  mask-image: linear-gradient(to bottom, black 0%, transparent 90%);
+  opacity: 0.75;
+}
+
+/* Custom premium visual utility classes */
+@utility premium-shadow {
+  box-shadow: 
+    0 1px 2px 0 rgba(0, 0, 0, 0.02),
+    0 4px 12px 0 rgba(0, 0, 0, 0.03);
+}
+
+@utility premium-shadow-hover {
+  box-shadow: 
+    0 1px 3px 0 rgba(0, 0, 0, 0.01),
+    0 12px 28px -4px rgba(0, 0, 0, 0.06),
+    0 4px 12px -2px rgba(0, 0, 0, 0.02);
+}
+
+@utility transition-premium {
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dark .academic-grid {
+  background-image:
+    linear-gradient(hsl(var(--border) / 0.25) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(var(--border) / 0.25) 1px, transparent 1px);
 }
