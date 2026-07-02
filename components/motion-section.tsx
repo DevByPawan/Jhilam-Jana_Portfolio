@@ -10,13 +10,13 @@ export function MotionSection({ children, className, id }: { children: ReactNode
     <motion.section
       id={id}
       className={className}
-      initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+      initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
       whileInView={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-100px" }}
       transition={
         shouldReduceMotion
           ? { duration: 0.3 }
-          : { type: "spring", stiffness: 85, damping: 18, mass: 0.8 }
+          : { duration: 0.45, ease: "easeOut" }
       }
     >
       {children}

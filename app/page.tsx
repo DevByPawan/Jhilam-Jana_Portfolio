@@ -8,7 +8,10 @@ import {
   BadgeCheck,
   BookOpen,
   BriefcaseBusiness,
+  Check,
+  Copy,
   Cpu,
+  Download,
   ExternalLink,
   FileBadge,
   GraduationCap,
@@ -154,12 +157,29 @@ function DenseSection({ title, items, icon: Icon }: { title: string; items: stri
 }
 
 function PublicationCard({ item, index, type }: { item: string; index: number; type: "journal" | "conference" }) {
+  const [copied, setCopied] = useState(false);
   const quoteMatch = item.match(/"([^"]+)"/);
   const paperTitle = quoteMatch ? quoteMatch[1] : item;
   const scholarUrl = `https://scholar.google.com/scholar?q=${encodeURIComponent(paperTitle)}`;
 
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(item);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.error("Failed to copy citation: ", err);
+    }
+  };
+
+  // Forward-compatible DOI parser
+  const doiRegex = /(https?:\/\/doi\.org\/[^\s,]+|doi:\s*[^\s,]+)/i;
+  const doiMatch = item.match(doiRegex);
+  const doiUrl = doiMatch ? (doiMatch[1].startsWith("http") ? doiMatch[1] : `https://doi.org/${doiMatch[1].replace(/doi:\s*/i, "")}`) : null;
+  const doiDisplay = doiMatch ? doiMatch[1].replace(/https?:\/\/doi\.org\//i, "") : null;
+
   return (
-    <Card className="group relative border border-border/30 bg-card/45 hover:border-accent/25 hover:bg-card/75 transition-all duration-300 p-6 flex flex-col justify-between gap-4 shadow-sm rounded-xl">
+    <Card className="group relative border border-border/30 bg-card/45 hover:border-accent/25 hover:bg-card/75 transition-all duration-200 p-6 flex flex-col justify-between gap-4 shadow-sm rounded-xl">
       <div className="grid grid-cols-[auto_1fr] gap-4">
         <div className="flex flex-col items-center gap-1.5 pt-0.5 select-none shrink-0 min-w-[2.75rem]">
           <span className="font-mono text-xs font-semibold text-accent/80 leading-none">
@@ -175,15 +195,49 @@ function PublicationCard({ item, index, type }: { item: string; index: number; t
           </p>
         </div>
       </div>
-      <div className="flex justify-end pt-1">
+      <div className="flex justify-end gap-2 pt-1">
+        {doiUrl && (
+          <Button
+            asChild
+            variant="ghost"
+            size="sm"
+            className="h-8 px-3 text-xs gap-1.5 text-muted-foreground hover:text-accent hover:bg-accent/5 font-medium transition-all duration-200"
+          >
+            <a href={doiUrl} target="_blank" rel="noopener noreferrer">
+              <span>DOI: {doiDisplay}</span>
+            </a>
+          </Button>
+        )}
+        
+        {/* Copy Citation Button with feedback */}
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={handleCopy}
+          className="h-8 px-3 text-xs gap-1.5 text-muted-foreground hover:text-accent hover:bg-accent/5 font-medium transition-all duration-200"
+        >
+          {copied ? (
+            <>
+              <Check className="size-3.5 text-emerald-500 transition-transform duration-200" />
+              <span className="text-emerald-500 font-semibold animate-pulse">Copied!</span>
+            </>
+          ) : (
+            <>
+              <Copy className="size-3.5" />
+              <span>Copy Citation</span>
+            </>
+          )}
+        </Button>
+
+        {/* Scholar Link */}
         <Button
           asChild
           variant="ghost"
           size="sm"
-          className="h-8 px-3 text-xs gap-1.5 text-muted-foreground hover:text-accent hover:bg-accent/5 font-medium transition-colors"
+          className="h-8 px-3 text-xs gap-1.5 text-muted-foreground hover:text-accent hover:bg-accent/5 font-medium transition-all duration-200 group/scholar"
         >
           <a href={scholarUrl} target="_blank" rel="noopener noreferrer">
-            <ExternalLink className="size-3.5" />
+            <ExternalLink className="size-3.5 transition-transform duration-200 group-hover/scholar:translate-x-0.5 group-hover/scholar:-translate-y-0.5" />
             Google Scholar
           </a>
         </Button>
@@ -444,31 +498,33 @@ export default function Home() {
     hidden: {},
     visible: {
       transition: {
-        staggerChildren: shouldReduceMotion ? 0 : 0.05,
+        staggerChildren: shouldReduceMotion ? 0 : 0.06,
+        delayChildren: 0.05,
       },
     },
   };
 
   const itemVariants = {
-    hidden: { opacity: 0, y: shouldReduceMotion ? 0 : 6 },
+    hidden: { opacity: 0, y: shouldReduceMotion ? 0 : 8 },
     visible: {
       opacity: 1,
       y: 0,
       transition: {
-        duration: 0.4,
+        duration: 0.35,
         ease: "easeOut" as const,
       },
     },
   };
 
   const imageVariants = {
-    hidden: { opacity: 0 },
+    hidden: { opacity: 0, y: shouldReduceMotion ? 0 : 8 },
     visible: {
       opacity: 1,
+      y: 0,
       transition: {
-        duration: 0.5,
+        duration: 0.35,
         ease: "easeOut" as const,
-        delay: shouldReduceMotion ? 0 : 0.25,
+        delay: shouldReduceMotion ? 0 : 0.32,
       },
     },
   };
@@ -571,13 +627,15 @@ export default function Home() {
         </AnimatePresence>
       </header>
 
-      <motion.section 
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
+      <section 
         className="relative mx-auto grid min-h-[calc(100vh-5rem)] max-w-7xl items-center gap-12 px-4 pt-16 pb-24 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:px-8"
       >
-        <div className="min-w-0 flex flex-col justify-center">
+        <motion.div 
+          variants={containerVariants}
+          initial="hidden"
+          animate="visible"
+          className="min-w-0 flex flex-col justify-center"
+        >
           <motion.div variants={itemVariants} className="mb-6">
             <Badge variant="outline" className="bg-transparent border-border/60 text-muted-foreground text-xs font-medium tracking-wide px-3 py-0.5 rounded-full select-none">
               {profile.scholar}
@@ -597,27 +655,39 @@ export default function Home() {
               {profile.affiliation}
             </p>
             <p className="text-xs font-mono uppercase tracking-wide text-muted-foreground/60">
-              {profile.department}
+               {profile.department}
             </p>
           </motion.div>
           
           <motion.div variants={itemVariants} className="flex flex-wrap gap-4 mb-12">
             <Button 
               asChild 
-              className="rounded-full font-medium transition-all duration-300 bg-primary text-primary-foreground hover:bg-primary/95 shadow-sm hover:shadow-md border border-transparent"
+              className="rounded-full font-medium transition-all duration-200 bg-primary text-primary-foreground hover:bg-primary/95 shadow-sm hover:shadow-md border border-transparent px-6 py-2.5 flex items-center gap-2 group cursor-pointer"
             >
               <a href={`mailto:${profile.email}`}>
-                <Mail className="size-4" />
+                <Mail className="size-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 Contact
               </a>
             </Button>
+
+            {/* Download CV (Future Integration - Marked Clearly) */}
+            <Button 
+              disabled
+              variant="outline" 
+              className="rounded-full font-medium border-border/60 text-muted-foreground/40 bg-muted/5 cursor-not-allowed select-none px-6 py-2.5 flex items-center gap-2"
+              title="CV will be available soon"
+            >
+              <Download className="size-4" />
+              <span>Download CV (Coming Soon)</span>
+            </Button>
+
             <Button 
               asChild 
               variant="outline" 
-              className="rounded-full font-medium transition-all duration-300 bg-background hover:bg-muted/30 border-border/80 hover:border-border shadow-sm hover:shadow-md"
+              className="rounded-full font-medium transition-all duration-200 bg-background hover:bg-muted/30 border-border/80 hover:border-border shadow-sm hover:shadow-md px-6 py-2.5 flex items-center gap-2 group cursor-pointer"
             >
               <a href="#publications">
-                <ExternalLink className="size-4" />
+                <ExternalLink className="size-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 Publications
               </a>
             </Button>
@@ -638,10 +708,12 @@ export default function Home() {
               </div>
             ))}
           </motion.div>
-        </div>
+        </motion.div>
 
         <motion.div 
           variants={imageVariants}
+          initial="hidden"
+          animate="visible"
           className="relative min-w-0 flex justify-center lg:justify-end"
         >
           <div className="relative p-2 rounded-2xl border border-border/40 bg-card shadow-md max-w-[380px] w-full">
@@ -677,7 +749,7 @@ export default function Home() {
             />
           </div>
         </div>
-      </motion.section>
+      </section>
 
       <MotionSection className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
         <SectionHeading kicker="Academic Profile" title="Teaching, tools, and research focus" description="A complete academic snapshot extracted from the uploaded profile." icon={GraduationCap} />
