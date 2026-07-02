@@ -30,6 +30,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { MotionSection } from "@/components/motion-section";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { ExpandableList } from "@/components/ui/ExpandableList";
 import {
   achievements,
   certifications,
@@ -421,8 +422,28 @@ function ActivityDetailGrid({ items }: { items: DetailItem[] }) {
   );
 }
 
-function ActivityTimelineList({ items }: { items: string[] }) {
+function ActivityTimelineList({ items, limit, label }: { items: string[]; limit?: number; label: string }) {
   const spacingClass = items.length <= 2 ? "space-y-12 py-4" : "space-y-6 py-2";
+
+  if (limit !== undefined) {
+    return (
+      <ExpandableList
+        items={items}
+        initialLimit={limit}
+        label={label}
+        listClassName={`relative pl-6 border-l border-border/55 ml-2 ${spacingClass}`}
+        renderItem={(item, index) => (
+          <div key={`${index}-${item.slice(0, 32)}`} className="relative group">
+            {/* Timeline Dot (10-15% increased visibility) */}
+            <div className="absolute -left-[29px] top-1.5 size-2.5 rounded-full border-2 border-accent/95 bg-background transition-colors duration-200 group-hover:bg-accent" />
+            <p className="text-sm leading-relaxed text-muted-foreground group-hover:text-foreground transition-colors duration-200">
+              {item}
+            </p>
+          </div>
+        )}
+      />
+    );
+  }
 
   return (
     <div className={`relative pl-6 border-l border-border/55 ml-2 ${spacingClass}`}>
@@ -439,7 +460,7 @@ function ActivityTimelineList({ items }: { items: string[] }) {
   );
 }
 
-function ActivityTimelineSection({ title, items, icon: Icon }: { title: string; items: string[]; icon: typeof Sparkles }) {
+function ActivityTimelineSection({ title, items, icon: Icon, limit }: { title: string; items: string[]; icon: typeof Sparkles; limit?: number }) {
   return (
     <Card className="h-full border border-border/30 bg-card/30 backdrop-blur-sm p-6 rounded-xl hover:border-accent/25 hover:shadow-md transition-all duration-300 shadow-sm flex flex-col justify-between">
       <div>
@@ -449,7 +470,7 @@ function ActivityTimelineSection({ title, items, icon: Icon }: { title: string; 
           </div>
           <h3 className="font-serif text-lg font-semibold">{title}</h3>
         </div>
-        <ActivityTimelineList items={items} />
+        <ActivityTimelineList items={items} limit={limit} label="Seminars" />
       </div>
     </Card>
   );
@@ -802,10 +823,16 @@ export default function Home() {
           </span>
         </div>
 
-        <div className="max-w-4xl mx-auto flex flex-col gap-4">
-          {allPublications.map((pub, idx) => (
-            <PublicationCard key={`${pub.type}-${idx}`} item={pub.item} index={idx} type={pub.type} />
-          ))}
+        <div className="max-w-4xl mx-auto">
+          <ExpandableList
+            items={allPublications}
+            initialLimit={6}
+            label="Publications"
+            listClassName="flex flex-col gap-4"
+            renderItem={(pub, idx) => (
+              <PublicationCard key={`${pub.type}-${idx}`} item={pub.item} index={idx} type={pub.type} />
+            )}
+          />
         </div>
       </MotionSection>
 
@@ -822,7 +849,7 @@ export default function Home() {
         <div className="space-y-10">
           <ActivityDetailGrid items={certifications} />
           <ActivityTimelineSection title="Faculty Development Programmes" items={fdps} icon={GraduationCap} />
-          <ActivityTimelineSection title="Seminars, Webinar and Accomplishments" items={seminars} icon={Mic2} />
+          <ActivityTimelineSection title="Seminars, Webinar and Accomplishments" items={seminars} icon={Mic2} limit={4} />
           <ActivityTimelineSection title="Achievements" items={achievements} icon={Medal} />
           <div className="grid gap-8 lg:grid-cols-3">
             <ActivityTimelineSection title="Professional Membership" items={professionalMemberships} icon={Users} />
